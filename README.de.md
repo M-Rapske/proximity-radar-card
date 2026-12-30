@@ -56,6 +56,7 @@ Falls HACS die Ressource nicht selbst einträgt, füge sie unter **Einstellungen
 - **Radar:** Die Zone liegt in der Mitte, alle anderen stehen in der echten Himmelsrichtung. Laufende Punkte zeigen, wer näher kommt oder sich entfernt.
 - **Am nächsten:** Entfernung und Richtung der Person, die außerhalb der Zone am nächsten ist
 - **Ankunft:** geschätzte Zeit für alle, die gerade näher kommen
+- **Rückweg:** geschätzte Zeit nach Hause für alle, die unterwegs sind, ganz ohne Kartendienst
 - **Das fällt auf:** gleich da, gerade angekommen, gerade aufgebrochen, keine Position, Position veraltet
 - **Letzte 24 Stunden:** wer wann vor Ort war
 - **Analyse:** 24 Stunden, 3 Tage oder 7 Tage mit Anwesenheit, Entfernungsverlauf, Vergleich und Liste aller Ankünfte und Aufbrüche
@@ -82,6 +83,7 @@ type: custom:proximity-radar-card
 - **Entfernung** ist Luftlinie bis zum Rand der Zone, so wie sie die Integration berechnet.
 - **Ringe:** Jeder Ring steht für die zehnfache Entfernung. So bleiben nah und fern gleichzeitig erkennbar. Bilder, die sich überdecken würden, rückt die Karte etwas auseinander.
 - **Ankunft** ist eine Schätzung aus dem Tempo der letzten 20 Minuten und der Luftlinie. Umwege und Stau kennt die Karte nicht.
+- **Rückweg** lernt die Karte aus den Heimwegen der letzten 7 Tage: Wie lange hat es gedauert, bis diese Person aus dieser Entfernung wieder da war? Es zählt der mittlere Wert, Zwischenstopps sind enthalten. Gab es noch keinen passenden Heimweg, steht dort „grob“ und die Zeit kommt nur aus der Entfernung. Verkehr und Verkehrsmittel kennt die Karte nicht. Alles wird im Browser gerechnet, kein Standort geht an einen Dienst.
 - **Richtung:** Home Assistant behält „kommt näher“ oder „entfernt sich“ bei, bis eine neue Position eintrifft. Nach 30 Minuten ohne neue Position zeigt die Karte deshalb an, dass die Angabe alt ist.
 - **Ungenaue Positionen:** Wer die Zone für weniger als 5 Minuten verlässt, gilt in Verlauf und Analyse als durchgehend vor Ort.
 - **Ignorierte Zonen** der Integration beachtet die Karte bei „am nächsten“, solange niemand vor Ort ist. In der Liste erscheinen alle.

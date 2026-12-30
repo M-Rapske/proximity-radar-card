@@ -26,6 +26,7 @@ const TEXT = {
     none: "Keine Proximity-Sensoren gefunden", noneText: "Richte unter Einstellungen → Geräte & Dienste die Integration Proximity ein und wähle dort Personen oder Geräte aus.",
     here: "Vor Ort", towards: "Kommt näher", away: "Entfernt sich", still: "Bewegt sich nicht", noDir: "Unterwegs", noPos: "Keine Position", allHere: "Alle sind da", of: (a, b) => `${a} von ${b}`, nearest: (n) => `${n} ist am nächsten`,
     eta: (d) => `Ankunft in etwa ${d}`, since: (x) => `seit ${x}`, quiet: (d) => `Seit ${d} keine neue Position`, radar: "Karte mit Entfernung und Himmelsrichtung", radarHint: "Luftlinie bis zum Rand der Zone. Norden ist oben, jeder Ring steht für die zehnfache Entfernung.", unplaced: (n) => `Ohne Richtung auf der Karte: ${n}`, dirs: ["N", "NO", "O", "SO", "S", "SW", "W", "NW"],
+    back: (d) => `Rückweg etwa ${d}`, backRough: (d) => `Rückweg grob ${d}`, backHint: "Rückweg: geschätzt aus den Heimwegen der letzten 7 Tage. „Grob“ heißt: nur aus der Entfernung gerechnet.",
     people: "Personen und Geräte", notes: "Das fällt auf", allFine: "Gerade fällt nichts auf", more: (n) => `${n} weitere anzeigen`, fewer: "Weniger anzeigen", day: "Letzte 24 Stunden", dayHint: "Farbig: vor Ort. Grau: unterwegs. Leer: keine Daten.", now: "Jetzt",
     range: "Zeitraum", r1: "24 Stunden", r3: "3 Tage", r7: "7 Tage", key: "Auf einen Blick", someone: "Jemand da", everyone: "Alle da", nobody: "Niemand da", farthest: "Am weitesten weg", share: (p) => `${p} der Zeit`, from: (d) => `Daten ab ${d}`, histErr: "Der Verlauf konnte nicht geladen werden.", histNone: "Noch kein Verlauf aufgezeichnet.",
     chart: "Entfernung im Verlauf", chartSub: "Die Skala ist gestaucht, damit nah und fern erkennbar bleiben.", compare: "Alle im Vergleich", person: "Name", time: "Zeit vor Ort", arrivals: "Ankünfte", longest: "Längste Abwesenheit", events: "Kommen und Gehen", noEvents: "In diesem Zeitraum ist niemand gekommen oder gegangen.", came: "Angekommen", left: "Aufgebrochen", today: "Heute", yesterday: "Gestern", and: "und",
@@ -37,6 +38,7 @@ const TEXT = {
     none: "No Proximity sensors found", noneText: "Open Settings → Devices & services, set up the Proximity integration and select people or devices.",
     here: "In the zone", towards: "Getting closer", away: "Moving away", still: "Not moving", noDir: "Away", noPos: "No position", allHere: "Everyone is here", of: (a, b) => `${a} of ${b}`, nearest: (n) => `${n} is nearest`,
     eta: (d) => `Arriving in about ${d}`, since: (x) => `since ${x}`, quiet: (d) => `No new position for ${d}`, radar: "Map with distance and compass direction", radarHint: "Straight line to the edge of the zone. North is up, each ring is ten times the distance.", unplaced: (n) => `No direction on the map: ${n}`, dirs: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+    back: (d) => `Way back about ${d}`, backRough: (d) => `Way back roughly ${d}`, backHint: "Way back: estimated from returns in the last 7 days. “Roughly” means calculated from the distance only.",
     people: "People and devices", notes: "Worth a look", allFine: "Nothing stands out right now", more: (n) => `Show ${n} more`, fewer: "Show less", day: "Last 24 hours", dayHint: "Coloured: in the zone. Grey: away. Empty: no data.", now: "Now",
     range: "Period", r1: "24 hours", r3: "3 days", r7: "7 days", key: "At a glance", someone: "Someone there", everyone: "Everyone there", nobody: "Nobody there", farthest: "Farthest away", share: (p) => `${p} of the time`, from: (d) => `Data from ${d}`, histErr: "The history could not be loaded.", histNone: "No history recorded yet.",
     chart: "Distance over time", chartSub: "The scale is compressed so that near and far both stay visible.", compare: "Everyone compared", person: "Name", time: "Time in the zone", arrivals: "Arrivals", longest: "Longest absence", events: "Coming and going", noEvents: "Nobody arrived or left in this period.", came: "Arrived", left: "Left", today: "Today", yesterday: "Yesterday", and: "and",
@@ -48,6 +50,7 @@ const TEXT = {
     none: "Geen Proximity-sensoren gevonden", noneText: "Stel onder Instellingen → Apparaten & diensten de integratie Proximity in en kies daar personen of apparaten.",
     here: "In de zone", towards: "Komt dichterbij", away: "Gaat verder weg", still: "Beweegt niet", noDir: "Onderweg", noPos: "Geen positie", allHere: "Iedereen is er", of: (a, b) => `${a} van ${b}`, nearest: (n) => `${n} is het dichtstbij`,
     eta: (d) => `Aankomst over ongeveer ${d}`, since: (x) => `sinds ${x}`, quiet: (d) => `Al ${d} geen nieuwe positie`, radar: "Kaart met afstand en windrichting", radarHint: "Hemelsbreed tot de rand van de zone. Het noorden is boven, elke ring staat voor tien keer de afstand.", unplaced: (n) => `Zonder richting op de kaart: ${n}`, dirs: ["N", "NO", "O", "ZO", "Z", "ZW", "W", "NW"],
+    back: (d) => `Terugweg ongeveer ${d}`, backRough: (d) => `Terugweg grofweg ${d}`, backHint: "Terugweg: geschat op basis van de laatste 7 dagen. “Grofweg” betekent: alleen berekend uit de afstand.",
     people: "Personen en apparaten", notes: "Dit valt op", allFine: "Er valt nu niets op", more: (n) => `Nog ${n} tonen`, fewer: "Minder tonen", day: "Laatste 24 uur", dayHint: "Gekleurd: in de zone. Grijs: onderweg. Leeg: geen gegevens.", now: "Nu",
     range: "Periode", r1: "24 uur", r3: "3 dagen", r7: "7 dagen", key: "In één oogopslag", someone: "Iemand aanwezig", everyone: "Iedereen aanwezig", nobody: "Niemand aanwezig", farthest: "Het verst weg", share: (p) => `${p} van de tijd`, from: (d) => `Gegevens vanaf ${d}`, histErr: "Het verloop kon niet worden geladen.", histNone: "Nog geen verloop vastgelegd.",
     chart: "Afstand in de tijd", chartSub: "De schaal is samengedrukt, zodat dichtbij en ver weg zichtbaar blijven.", compare: "Iedereen vergeleken", person: "Naam", time: "Tijd in de zone", arrivals: "Aankomsten", longest: "Langste afwezigheid", events: "Komen en gaan", noEvents: "In deze periode is niemand gekomen of vertrokken.", came: "Aangekomen", left: "Vertrokken", today: "Vandaag", yesterday: "Gisteren", and: "en",
@@ -59,6 +62,7 @@ const TEXT = {
     none: "Aucun capteur Proximity trouvé", noneText: "Dans Paramètres → Appareils et services, configurez l’intégration Proximity et choisissez des personnes ou des appareils.",
     here: "Dans la zone", towards: "Se rapproche", away: "S’éloigne", still: "Immobile", noDir: "En déplacement", noPos: "Aucune position", allHere: "Tout le monde est là", of: (a, b) => `${a} sur ${b}`, nearest: (n) => `Au plus près : ${n}`,
     eta: (d) => `Arrivée dans environ ${d}`, since: (x) => `depuis ${x}`, quiet: (d) => `Aucune nouvelle position depuis ${d}`, radar: "Carte avec distance et direction", radarHint: "À vol d’oiseau jusqu’au bord de la zone. Le nord est en haut, chaque cercle représente dix fois la distance.", unplaced: (n) => `Sans direction sur la carte : ${n}`, dirs: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
+    back: (d) => `Retour : environ ${d}`, backRough: (d) => `Retour : à peu près ${d}`, backHint: "Retour : estimé d’après les retours des 7 derniers jours. « À peu près » signifie : calculé uniquement d’après la distance.",
     people: "Personnes et appareils", notes: "À remarquer", allFine: "Rien de particulier pour le moment", more: (n) => `Afficher ${n} de plus`, fewer: "Afficher moins", day: "Dernières 24 heures", dayHint: "En couleur : dans la zone. Gris : absent. Vide : aucune donnée.", now: "Maintenant",
     range: "Période", r1: "24 heures", r3: "3 jours", r7: "7 jours", key: "En un coup d’œil", someone: "Quelqu’un présent", everyone: "Tous présents", nobody: "Personne", farthest: "Le plus loin", share: (p) => `${p} du temps`, from: (d) => `Données depuis ${d}`, histErr: "L’historique n’a pas pu être chargé.", histNone: "Aucun historique enregistré.",
     chart: "Distance au fil du temps", chartSub: "L’échelle est resserrée pour que le proche et le lointain restent visibles.", compare: "Comparaison", person: "Nom", time: "Temps dans la zone", arrivals: "Arrivées", longest: "Plus longue absence", events: "Allées et venues", noEvents: "Aucune arrivée ni aucun départ pendant cette période.", came: "Arrivée", left: "Départ", today: "Aujourd’hui", yesterday: "Hier", and: "et",
@@ -70,6 +74,7 @@ const TEXT = {
     none: "Nessun sensore Proximity trovato", noneText: "In Impostazioni → Dispositivi e servizi configura l’integrazione Proximity e scegli persone o dispositivi.",
     here: "Nella zona", towards: "Si avvicina", away: "Si allontana", still: "Non si muove", noDir: "In giro", noPos: "Nessuna posizione", allHere: "Ci sono tutti", of: (a, b) => `${a} di ${b}`, nearest: (n) => `Più vicino: ${n}`,
     eta: (d) => `Arrivo tra circa ${d}`, since: (x) => `arrivo: ${x}`, quiet: (d) => `Nessuna nuova posizione da ${d}`, radar: "Mappa con distanza e direzione", radarHint: "In linea d’aria fino al bordo della zona. Il nord è in alto, ogni anello vale dieci volte la distanza.", unplaced: (n) => `Senza direzione sulla mappa: ${n}`, dirs: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
+    back: (d) => `Ritorno: circa ${d}`, backRough: (d) => `Ritorno: a grandi linee ${d}`, backHint: "Ritorno: stimato dai rientri degli ultimi 7 giorni. “A grandi linee” significa: calcolato solo dalla distanza.",
     people: "Persone e dispositivi", notes: "Da notare", allFine: "Al momento niente da segnalare", more: (n) => `Mostra altri ${n}`, fewer: "Mostra meno", day: "Ultime 24 ore", dayHint: "Colorato: nella zona. Grigio: fuori. Vuoto: nessun dato.", now: "Ora",
     range: "Periodo", r1: "24 ore", r3: "3 giorni", r7: "7 giorni", key: "In sintesi", someone: "Qualcuno presente", everyone: "Tutti presenti", nobody: "Nessuno presente", farthest: "Più lontano", share: (p) => `${p} del tempo`, from: (d) => `Dati dal ${d}`, histErr: "Impossibile caricare lo storico.", histNone: "Ancora nessuno storico registrato.",
     chart: "Distanza nel tempo", chartSub: "La scala è compressa per rendere visibili vicino e lontano.", compare: "Tutti a confronto", person: "Nome", time: "Tempo nella zona", arrivals: "Arrivi", longest: "Assenza più lunga", events: "Arrivi e partenze", noEvents: "In questo periodo nessuno è arrivato o partito.", came: "Arrivo", left: "Partenza", today: "Oggi", yesterday: "Ieri", and: "e",
@@ -81,6 +86,7 @@ const TEXT = {
     none: "No se encontraron sensores Proximity", noneText: "En Ajustes → Dispositivos y servicios configura la integración Proximity y elige personas o dispositivos.",
     here: "En la zona", towards: "Se acerca", away: "Se aleja", still: "No se mueve", noDir: "Fuera", noPos: "Sin posición", allHere: "Están todos", of: (a, b) => `${a} de ${b}`, nearest: (n) => `Más cerca: ${n}`,
     eta: (d) => `Llega en unos ${d}`, since: (x) => `desde ${x}`, quiet: (d) => `Sin nueva posición desde hace ${d}`, radar: "Mapa con distancia y dirección", radarHint: "En línea recta hasta el borde de la zona. El norte está arriba, cada anillo equivale a diez veces la distancia.", unplaced: (n) => `Sin dirección en el mapa: ${n}`, dirs: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
+    back: (d) => `Vuelta: unos ${d}`, backRough: (d) => `Vuelta: a grandes rasgos ${d}`, backHint: "Vuelta: estimada con los regresos de los últimos 7 días. «A grandes rasgos» significa: calculada solo con la distancia.",
     people: "Personas y dispositivos", notes: "Llama la atención", allFine: "Ahora mismo no destaca nada", more: (n) => `Mostrar ${n} más`, fewer: "Mostrar menos", day: "Últimas 24 horas", dayHint: "Color: en la zona. Gris: fuera. Vacío: sin datos.", now: "Ahora",
     range: "Periodo", r1: "24 horas", r3: "3 días", r7: "7 días", key: "De un vistazo", someone: "Hay alguien", everyone: "Están todos", nobody: "No hay nadie", farthest: "Más lejos", share: (p) => `${p} del tiempo`, from: (d) => `Datos desde ${d}`, histErr: "No se pudo cargar el historial.", histNone: "Aún no hay historial.",
     chart: "Distancia a lo largo del tiempo", chartSub: "La escala está comprimida para que se vea lo cercano y lo lejano.", compare: "Comparación", person: "Nombre", time: "Tiempo en la zona", arrivals: "Llegadas", longest: "Ausencia más larga", events: "Idas y venidas", noEvents: "Nadie ha llegado ni salido en este periodo.", came: "Llegada", left: "Salida", today: "Hoy", yesterday: "Ayer", and: "y",
@@ -92,6 +98,7 @@ const TEXT = {
     none: "Nie znaleziono czujników Proximity", noneText: "W Ustawienia → Urządzenia i usługi skonfiguruj integrację Proximity i wybierz osoby lub urządzenia.",
     here: "W strefie", towards: "Zbliża się", away: "Oddala się", still: "Bez ruchu", noDir: "Poza strefą", noPos: "Brak pozycji", allHere: "Wszyscy są", of: (a, b) => `${a} z ${b}`, nearest: (n) => `Najbliżej: ${n}`,
     eta: (d) => `Przybycie za około ${d}`, since: (x) => `od ${x}`, quiet: (d) => `Brak nowej pozycji od ${d}`, radar: "Mapa z odległością i kierunkiem", radarHint: "W linii prostej do granicy strefy. Północ jest u góry, każdy pierścień to dziesięć razy większa odległość.", unplaced: (n) => `Bez kierunku na mapie: ${n}`, dirs: ["Pn", "Pn-Wsch", "Wsch", "Pd-Wsch", "Pd", "Pd-Zach", "Zach", "Pn-Zach"],
+    back: (d) => `Powrót: około ${d}`, backRough: (d) => `Powrót: z grubsza ${d}`, backHint: "Powrót: szacowany na podstawie powrotów z ostatnich 7 dni. „Z grubsza” oznacza: obliczony tylko z odległości.",
     people: "Osoby i urządzenia", notes: "Warto zauważyć", allFine: "Teraz nic się nie wyróżnia", more: (n) => `Pokaż więcej: ${n}`, fewer: "Pokaż mniej", day: "Ostatnie 24 godziny", dayHint: "Kolor: w strefie. Szary: poza strefą. Puste: brak danych.", now: "Teraz",
     range: "Okres", r1: "24 godziny", r3: "3 dni", r7: "7 dni", key: "W skrócie", someone: "Ktoś obecny", everyone: "Wszyscy obecni", nobody: "Nikogo nie ma", farthest: "Najdalej", share: (p) => `${p} czasu`, from: (d) => `Dane od ${d}`, histErr: "Nie udało się wczytać historii.", histNone: "Nie zapisano jeszcze historii.",
     chart: "Odległość w czasie", chartSub: "Skala jest ściśnięta, aby było widać to, co blisko, i to, co daleko.", compare: "Porównanie wszystkich", person: "Nazwa", time: "Czas w strefie", arrivals: "Przybycia", longest: "Najdłuższa nieobecność", events: "Przybycia i wyjścia", noEvents: "W tym okresie nikt nie przybył ani nie wyszedł.", came: "Przybycie", left: "Wyjście", today: "Dziś", yesterday: "Wczoraj", and: "i",
@@ -185,6 +192,30 @@ export function arrival(series, now) {
   const w = last[0] - l[0][0]; if (w < 2 * MIN) return null;
   const pace = (l[0][1] - last[1]) / w; if (pace * 1000 < 0.8) return null; // slower than 3 km/h
   const min = (last[1] / pace - (now - last[0])) / MIN; return min > 180 ? null : Math.max(1, Math.round(min));
+}
+/** Minutes the way back took from this distance on earlier returns (median), or null if there was none. */
+export function learned(series, m) {
+  const edge = m * 0.93, took = []; let from = 0; // 0.93: the same place is never reported at exactly the same distance
+  series.forEach(([t, v], i) => {
+    if (v == null) { from = i + 1; return; } if (v > 0) return; // now in the zone: look back to where the way crossed this distance
+    if (i > from && series[i - 1][1] > 0) {
+      let k = i - 1; while (k >= from && series[k][1] > 0 && series[k][1] < edge) k--;
+      if (k >= from && series[k][1] >= edge) {
+        const [a, x] = series[k], [z, y] = series[k + 1], near = z - a <= 15 * MIN;
+        // After a long stay the start is unknown: extend the measured part to the whole distance.
+        const w = near ? t - (a + ((z - a) * (x - edge)) / (x - y || 1)) : y > m * 0.3 ? ((t - z) * m) / y : 0, pace = m / (w / 1000);
+        if (w >= MIN && pace > 0.5 && pace < 70) took.push(w / MIN);
+      }
+    }
+    from = i;
+  });
+  took.sort((p, q) => p - q); const h = took.length >> 1; return took.length ? Math.max(1, Math.round(took.length % 2 ? took[h] : (took[h - 1] + took[h]) / 2)) : null;
+}
+/** Minutes by rule of thumb: 1.3 times the straight line at a pace that grows with the distance. Null beyond 500 km. */
+export function guessed(m) {
+  if (!(m > 0) || m > 500e3) return null;
+  const km = (m * 1.3) / 1000, pts = [[0, 5], [1, 10], [5, 25], [20, 45], [60, 70], [150, 90]], i = pts.findIndex(([x]) => km < x), v = i < 0 ? 90 : pts[i - 1][1] + ((pts[i][1] - pts[i - 1][1]) * (km - pts[i - 1][0])) / (pts[i][0] - pts[i - 1][0]);
+  const min = (km / v) * 60; return min > 15 ? Math.round(min / 5) * 5 : Math.max(1, Math.round(min));
 }
 /** Rings of the radar in meters, from outside to inside. Each one is a tenth of the one before. */
 export function ringsFor(list, unit = 1000) {
@@ -364,6 +395,7 @@ class ProximityRadarCard extends Base {
       p.state = p.m == null ? "none" : p.m === 0 ? "in" : p.quiet ? "quiet" : dir === "towards" ? "towards" : dir === "away_from" ? "away" : dir === "stationary" ? "still" : "out";
       if (p.m > 0 && center && at) p.deg = course(center, at).deg;
       if (p.state === "towards") p.eta = arrival(p.series, now);
+      if (p.m > 0 && !p.quiet && !p.eta && this._rawFor) { const known = learned(p.series, p.m), min = known ?? guessed(p.m); if (min) p.back = (known ? this.t.back : this.t.backRough)(this._dur(min * MIN)); }
       p.segs = stays(p.series, now - 7 * DAY, now); const last = p.segs.at(-1); p.since = p.state === "in" && last?.s === "in" && !last.cut ? last.a : null;
       if (p.m > 0 && who && !["home", "not_home", "unknown", "unavailable"].includes(who.state) && num(who.state) == null) p.where = who.state;
       else if (p.m > 0 && who?.state === "home" && z.zone !== "zone.home") p.where = h.states["zone.home"]?.attributes.friendly_name;
@@ -432,7 +464,7 @@ class ProximityRadarCard extends Base {
   _heroHtml(z) {
     const t = this.t, n = (s) => z.people.filter((p) => p.state === s).length, p = z.first, all = n("in") === z.people.length, count = (a, b) => `<span>${a}<b>${b}</b></span>`;
     let say;
-    if (p) { const [v, u] = this._far(p.m); say = `<div class="cond">${this._face(p)}${esc(t.nearest(p.name))}</div><b class="lead">${v}<small>${u}</small></b><p class="how"><b>${this._status(p)}</b>${p.eta ? `<span>${t.eta(this._dur(p.eta * MIN))}</span>` : p.where ? `<span>${esc(p.where)}</span>` : ""}</p>`; }
+    if (p) { const [v, u] = this._far(p.m); say = `<div class="cond">${this._face(p)}${esc(t.nearest(p.name))}</div><b class="lead">${v}<small>${u}</small></b><p class="how"><b>${this._status(p)}</b>${p.eta ? `<span>${t.eta(this._dur(p.eta * MIN))}</span>` : `${p.back ? `<span>${esc(p.back)}</span>` : ""}${p.where ? `<span>${esc(p.where)}</span>` : ""}`}</p>`; }
     else say = `<div class="cond">${icon(all ? "home" : "off")}${esc(this._hass.states[z.zone]?.attributes.friendly_name || z.name)}</div><b class="lead word">${all ? t.allHere : n("in") ? `${t.here}: ${t.of(n("in"), z.people.length)}` : t.noPos}</b>`;
     return `<div class="hero ${p ? `c${p.color}` : all ? "ok" : ""}"><div class="say">${say}<div class="count">${count(t.here, t.of(n("in"), z.people.length))}${count(t.towards, n("towards"))}${count(t.away, n("away"))}</div></div>${this._radar(z)}</div><p class="hint">${t.radarHint}</p>`;
   }
@@ -459,9 +491,9 @@ class ProximityRadarCard extends Base {
   _peopleHtml(z) {
     const t = this.t;
     return `<section><h3>${t.people}</h3><ul class="list wide">${z.people.map((p) => {
-      const more = p.eta ? t.eta(this._dur(p.eta * MIN)) : p.since ? t.since(this._dayKey(p.since) === this._dayKey(Date.now()) ? this._time(p.since) : this._stamp(p.since)) : p.where || "";
+      const more = p.eta ? t.eta(this._dur(p.eta * MIN)) : p.since ? t.since(this._dayKey(p.since) === this._dayKey(Date.now()) ? this._time(p.since) : this._stamp(p.since)) : [p.where, p.back].filter(Boolean).join(" · ");
       return `<li class="item"><button class="row" data-info="${esc(p.dist)}" data-key="p-${esc(p.id)}">${this._face(p)}<span class="info"><b>${esc(p.name)}</b><small class="${p.state === "towards" || p.state === "in" ? "go" : ""}">${icon(this._ic(p))}${this._status(p)}</small>${more ? `<small>${esc(more)}</small>` : ""}</span>${p.m > 0 ? `<span class="dist">${this._dist(p.m)}<small>${this._compass(p)}</small></span>` : ""}${icon("chevron")}</button></li>`;
-    }).join("")}</ul></section>`;
+    }).join("")}</ul>${z.people.some((p) => p.back) ? `<p class="hint">${t.backHint}</p>` : ""}</section>`;
   }
   _dayHtml(z, now) { const t = this.t, b = this._bands(z, now - DAY, now, 1); return b ? `<section><h3>${t.day}</h3>${b}<p class="hint">${t.dayHint}</p></section>` : ""; }
   _bands(z, from, to, days) {

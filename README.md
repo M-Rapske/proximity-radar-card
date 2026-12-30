@@ -56,6 +56,7 @@ Copy `proximity-radar-card.js` to `/config/www/` and add `/local/proximity-radar
 - **Radar:** the zone is in the center, everyone else is placed in their real compass direction. Moving dots show who is getting closer or moving away.
 - **Nearest:** distance and direction of the person who is nearest outside the zone
 - **Arrival:** estimated time for everyone who is getting closer
+- **Way back:** estimated time home for everyone who is away, without any map service
 - **Worth a look:** almost there, just arrived, just left, no position, outdated position
 - **Last 24 hours:** who was in the zone and when
 - **Analysis:** 24 hours, 3 days or 7 days with presence, distance over time, comparison and a list of all arrivals and departures
@@ -82,6 +83,7 @@ type: custom:proximity-radar-card
 - **Distance** is a straight line to the edge of the zone, as calculated by the integration.
 - **Rings:** each ring is ten times the distance, so near and far stay visible at the same time. The card moves pictures slightly apart if they would cover each other.
 - **Arrival** is an estimate from the pace of the last 20 minutes and the straight line. The card does not know about detours or traffic.
+- **Way back** is learned from the returns of the last 7 days: how long did it take this person to be back from this distance? The median counts, stops on the way are included. If there was no matching return yet, it says "roughly" and the time only comes from the distance. The card does not know traffic or means of transport. Everything is calculated in the browser, no location is sent to a service.
 - **Direction:** Home Assistant keeps "towards" or "away from" until a new position arrives. After 30 minutes without a new position the card therefore shows that the value is old.
 - **Inaccurate positions:** leaving the zone for less than 5 minutes counts as still being there in history and analysis.
 - **Ignored zones** of the integration are respected for "nearest" as long as nobody is in the zone. The list shows everyone.
