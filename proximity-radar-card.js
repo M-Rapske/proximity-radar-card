@@ -1,5 +1,5 @@
 /*! Proximity Radar Card | MIT | for https://www.home-assistant.io/integrations/proximity */
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const CARD_TYPE = "proximity-radar-card";
 const DOMAIN = "proximity";
 const MIN = 60e3, HOUR = 3600e3, DAY = 24 * HOUR;
@@ -7,6 +7,9 @@ const MIN = 60e3, HOUR = 3600e3, DAY = 24 * HOUR;
 const SHORT_EXIT = 5 * MIN;
 /** The direction sensor keeps its last value. Without a new position for this long it is no longer shown. */
 const QUIET = 30 * MIN;
+
+/** Sections that can be collapsed, with the text that names them. */
+const FOLDS = { radar: "radarName", notes: "notes", people: "people", day: "day", key: "key", chart: "chart", compare: "compare", events: "events" };
 
 const ICON = {
   check: "M9 16.17L4.83 12l-1.42 1.41L9 19L21 7l-1.41-1.41z",
@@ -27,11 +30,12 @@ const TEXT = {
     here: "Vor Ort", towards: "Kommt näher", away: "Entfernt sich", still: "Bewegt sich nicht", noDir: "Unterwegs", noPos: "Keine Position", allHere: "Alle sind da", of: (a, b) => `${a} von ${b}`, nearest: (n) => `${n} ist am nächsten`,
     eta: (d) => `Ankunft in etwa ${d}`, since: (x) => `seit ${x}`, quiet: (d) => `Seit ${d} keine neue Position`, radar: "Karte mit Entfernung und Himmelsrichtung", radarHint: "Luftlinie bis zum Rand der Zone. Norden ist oben, jeder Ring steht für die zehnfache Entfernung.", unplaced: (n) => `Ohne Richtung auf der Karte: ${n}`, dirs: ["N", "NO", "O", "SO", "S", "SW", "W", "NW"],
     back: (d) => `Rückweg etwa ${d}`, backRough: (d) => `Rückweg grob ${d}`, backHint: "Rückweg: geschätzt aus den Heimwegen der letzten 7 Tage. „Grob“ heißt: nur aus der Entfernung gerechnet.",
+    radarName: "Radar",
     people: "Personen und Geräte", notes: "Das fällt auf", allFine: "Gerade fällt nichts auf", more: (n) => `${n} weitere anzeigen`, fewer: "Weniger anzeigen", day: "Letzte 24 Stunden", dayHint: "Farbig: vor Ort. Grau: unterwegs. Leer: keine Daten.", now: "Jetzt",
     range: "Zeitraum", r1: "24 Stunden", r3: "3 Tage", r7: "7 Tage", key: "Auf einen Blick", someone: "Jemand da", everyone: "Alle da", nobody: "Niemand da", farthest: "Am weitesten weg", share: (p) => `${p} der Zeit`, from: (d) => `Daten ab ${d}`, histErr: "Der Verlauf konnte nicht geladen werden.", histNone: "Noch kein Verlauf aufgezeichnet.",
     chart: "Entfernung im Verlauf", chartSub: "Die Skala ist gestaucht, damit nah und fern erkennbar bleiben.", compare: "Alle im Vergleich", person: "Name", time: "Zeit vor Ort", arrivals: "Ankünfte", longest: "Längste Abwesenheit", events: "Kommen und Gehen", noEvents: "In diesem Zeitraum ist niemand gekommen oder gegangen.", came: "Angekommen", left: "Aufgebrochen", today: "Heute", yesterday: "Gestern", and: "und",
     n: { soon: "Gleich da", came: "Gerade angekommen", left: "Gerade aufgebrochen", noPos: ["Keine Position", (n) => `${n}. Prüfe die Standortfreigabe in der App.`], quiet: "Position wird nicht mehr aktualisiert" },
-    form: { title: "Titel", view: "Startansicht", device: "Nur dieses Proximity-Gerät zeigen", zone: "Zone (nur falls sie nicht erkannt wird)", exclude: "Personen oder Geräte ausschließen" },
+    form: { title: "Titel", view: "Startansicht", device: "Nur dieses Proximity-Gerät zeigen", zone: "Zone (nur falls sie nicht erkannt wird)", collapsed: "Zu Beginn eingeklappt", exclude: "Personen oder Geräte ausschließen" },
   },
   en: {
     title: "Who is nearby?", overview: "Overview", analysis: "Analysis", view: "View", zones: "Zone", loading: "Loading distances …", failed: "The sensor list could not be loaded. Trying again in a minute.",
@@ -39,11 +43,12 @@ const TEXT = {
     here: "In the zone", towards: "Getting closer", away: "Moving away", still: "Not moving", noDir: "Away", noPos: "No position", allHere: "Everyone is here", of: (a, b) => `${a} of ${b}`, nearest: (n) => `${n} is nearest`,
     eta: (d) => `Arriving in about ${d}`, since: (x) => `since ${x}`, quiet: (d) => `No new position for ${d}`, radar: "Map with distance and compass direction", radarHint: "Straight line to the edge of the zone. North is up, each ring is ten times the distance.", unplaced: (n) => `No direction on the map: ${n}`, dirs: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
     back: (d) => `Way back about ${d}`, backRough: (d) => `Way back roughly ${d}`, backHint: "Way back: estimated from returns in the last 7 days. “Roughly” means calculated from the distance only.",
+    radarName: "Radar",
     people: "People and devices", notes: "Worth a look", allFine: "Nothing stands out right now", more: (n) => `Show ${n} more`, fewer: "Show less", day: "Last 24 hours", dayHint: "Coloured: in the zone. Grey: away. Empty: no data.", now: "Now",
     range: "Period", r1: "24 hours", r3: "3 days", r7: "7 days", key: "At a glance", someone: "Someone there", everyone: "Everyone there", nobody: "Nobody there", farthest: "Farthest away", share: (p) => `${p} of the time`, from: (d) => `Data from ${d}`, histErr: "The history could not be loaded.", histNone: "No history recorded yet.",
     chart: "Distance over time", chartSub: "The scale is compressed so that near and far both stay visible.", compare: "Everyone compared", person: "Name", time: "Time in the zone", arrivals: "Arrivals", longest: "Longest absence", events: "Coming and going", noEvents: "Nobody arrived or left in this period.", came: "Arrived", left: "Left", today: "Today", yesterday: "Yesterday", and: "and",
     n: { soon: "Almost there", came: "Just arrived", left: "Just left", noPos: ["No position", (n) => `${n}. Check the location permission in the app.`], quiet: "Position is no longer updated" },
-    form: { title: "Title", view: "Start view", device: "Only show this Proximity device", zone: "Zone (only if it is not detected)", exclude: "Exclude people or devices" },
+    form: { title: "Title", view: "Start view", device: "Only show this Proximity device", zone: "Zone (only if it is not detected)", collapsed: "Collapsed at the start", exclude: "Exclude people or devices" },
   },
   nl: {
     title: "Wie is er in de buurt?", overview: "Overzicht", analysis: "Analyse", view: "Weergave", zones: "Zone", loading: "Afstanden worden geladen …", failed: "De sensorlijst kon niet worden geladen. Nieuwe poging over een minuut.",
@@ -51,11 +56,12 @@ const TEXT = {
     here: "In de zone", towards: "Komt dichterbij", away: "Gaat verder weg", still: "Beweegt niet", noDir: "Onderweg", noPos: "Geen positie", allHere: "Iedereen is er", of: (a, b) => `${a} van ${b}`, nearest: (n) => `${n} is het dichtstbij`,
     eta: (d) => `Aankomst over ongeveer ${d}`, since: (x) => `sinds ${x}`, quiet: (d) => `Al ${d} geen nieuwe positie`, radar: "Kaart met afstand en windrichting", radarHint: "Hemelsbreed tot de rand van de zone. Het noorden is boven, elke ring staat voor tien keer de afstand.", unplaced: (n) => `Zonder richting op de kaart: ${n}`, dirs: ["N", "NO", "O", "ZO", "Z", "ZW", "W", "NW"],
     back: (d) => `Terugweg ongeveer ${d}`, backRough: (d) => `Terugweg grofweg ${d}`, backHint: "Terugweg: geschat op basis van de laatste 7 dagen. “Grofweg” betekent: alleen berekend uit de afstand.",
+    radarName: "Radar",
     people: "Personen en apparaten", notes: "Dit valt op", allFine: "Er valt nu niets op", more: (n) => `Nog ${n} tonen`, fewer: "Minder tonen", day: "Laatste 24 uur", dayHint: "Gekleurd: in de zone. Grijs: onderweg. Leeg: geen gegevens.", now: "Nu",
     range: "Periode", r1: "24 uur", r3: "3 dagen", r7: "7 dagen", key: "In één oogopslag", someone: "Iemand aanwezig", everyone: "Iedereen aanwezig", nobody: "Niemand aanwezig", farthest: "Het verst weg", share: (p) => `${p} van de tijd`, from: (d) => `Gegevens vanaf ${d}`, histErr: "Het verloop kon niet worden geladen.", histNone: "Nog geen verloop vastgelegd.",
     chart: "Afstand in de tijd", chartSub: "De schaal is samengedrukt, zodat dichtbij en ver weg zichtbaar blijven.", compare: "Iedereen vergeleken", person: "Naam", time: "Tijd in de zone", arrivals: "Aankomsten", longest: "Langste afwezigheid", events: "Komen en gaan", noEvents: "In deze periode is niemand gekomen of vertrokken.", came: "Aangekomen", left: "Vertrokken", today: "Vandaag", yesterday: "Gisteren", and: "en",
     n: { soon: "Bijna daar", came: "Net aangekomen", left: "Net vertrokken", noPos: ["Geen positie", (n) => `${n}. Controleer de locatietoestemming in de app.`], quiet: "Positie wordt niet meer bijgewerkt" },
-    form: { title: "Titel", view: "Startweergave", device: "Alleen dit Proximity-apparaat tonen", zone: "Zone (alleen als deze niet wordt herkend)", exclude: "Personen of apparaten uitsluiten" },
+    form: { title: "Titel", view: "Startweergave", device: "Alleen dit Proximity-apparaat tonen", zone: "Zone (alleen als deze niet wordt herkend)", collapsed: "Bij het begin ingeklapt", exclude: "Personen of apparaten uitsluiten" },
   },
   fr: {
     title: "Qui est à proximité ?", overview: "Aperçu", analysis: "Analyse", view: "Vue", zones: "Zone", loading: "Chargement des distances …", failed: "La liste des capteurs n’a pas pu être chargée. Nouvel essai dans une minute.",
@@ -63,11 +69,12 @@ const TEXT = {
     here: "Dans la zone", towards: "Se rapproche", away: "S’éloigne", still: "Immobile", noDir: "En déplacement", noPos: "Aucune position", allHere: "Tout le monde est là", of: (a, b) => `${a} sur ${b}`, nearest: (n) => `Au plus près : ${n}`,
     eta: (d) => `Arrivée dans environ ${d}`, since: (x) => `depuis ${x}`, quiet: (d) => `Aucune nouvelle position depuis ${d}`, radar: "Carte avec distance et direction", radarHint: "À vol d’oiseau jusqu’au bord de la zone. Le nord est en haut, chaque cercle représente dix fois la distance.", unplaced: (n) => `Sans direction sur la carte : ${n}`, dirs: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
     back: (d) => `Retour : environ ${d}`, backRough: (d) => `Retour : à peu près ${d}`, backHint: "Retour : estimé d’après les retours des 7 derniers jours. « À peu près » signifie : calculé uniquement d’après la distance.",
+    radarName: "Radar",
     people: "Personnes et appareils", notes: "À remarquer", allFine: "Rien de particulier pour le moment", more: (n) => `Afficher ${n} de plus`, fewer: "Afficher moins", day: "Dernières 24 heures", dayHint: "En couleur : dans la zone. Gris : absent. Vide : aucune donnée.", now: "Maintenant",
     range: "Période", r1: "24 heures", r3: "3 jours", r7: "7 jours", key: "En un coup d’œil", someone: "Quelqu’un présent", everyone: "Tous présents", nobody: "Personne", farthest: "Le plus loin", share: (p) => `${p} du temps`, from: (d) => `Données depuis ${d}`, histErr: "L’historique n’a pas pu être chargé.", histNone: "Aucun historique enregistré.",
     chart: "Distance au fil du temps", chartSub: "L’échelle est resserrée pour que le proche et le lointain restent visibles.", compare: "Comparaison", person: "Nom", time: "Temps dans la zone", arrivals: "Arrivées", longest: "Plus longue absence", events: "Allées et venues", noEvents: "Aucune arrivée ni aucun départ pendant cette période.", came: "Arrivée", left: "Départ", today: "Aujourd’hui", yesterday: "Hier", and: "et",
     n: { soon: "Bientôt là", came: "Arrivée récente", left: "Départ récent", noPos: ["Aucune position", (n) => `${n}. Vérifiez l’autorisation de localisation dans l’application.`], quiet: "La position n’est plus mise à jour" },
-    form: { title: "Titre", view: "Vue de départ", device: "Afficher seulement cet appareil Proximity", zone: "Zone (seulement si elle n’est pas reconnue)", exclude: "Exclure des personnes ou appareils" },
+    form: { title: "Titre", view: "Vue de départ", device: "Afficher seulement cet appareil Proximity", zone: "Zone (seulement si elle n’est pas reconnue)", collapsed: "Repliées au départ", exclude: "Exclure des personnes ou appareils" },
   },
   it: {
     title: "Chi è nei paraggi?", overview: "Panoramica", analysis: "Analisi", view: "Vista", zones: "Zona", loading: "Caricamento delle distanze …", failed: "Impossibile caricare l’elenco dei sensori. Nuovo tentativo tra un minuto.",
@@ -75,11 +82,12 @@ const TEXT = {
     here: "Nella zona", towards: "Si avvicina", away: "Si allontana", still: "Non si muove", noDir: "In giro", noPos: "Nessuna posizione", allHere: "Ci sono tutti", of: (a, b) => `${a} di ${b}`, nearest: (n) => `Più vicino: ${n}`,
     eta: (d) => `Arrivo tra circa ${d}`, since: (x) => `arrivo: ${x}`, quiet: (d) => `Nessuna nuova posizione da ${d}`, radar: "Mappa con distanza e direzione", radarHint: "In linea d’aria fino al bordo della zona. Il nord è in alto, ogni anello vale dieci volte la distanza.", unplaced: (n) => `Senza direzione sulla mappa: ${n}`, dirs: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
     back: (d) => `Ritorno: circa ${d}`, backRough: (d) => `Ritorno: a grandi linee ${d}`, backHint: "Ritorno: stimato dai rientri degli ultimi 7 giorni. “A grandi linee” significa: calcolato solo dalla distanza.",
+    radarName: "Radar",
     people: "Persone e dispositivi", notes: "Da notare", allFine: "Al momento niente da segnalare", more: (n) => `Mostra altri ${n}`, fewer: "Mostra meno", day: "Ultime 24 ore", dayHint: "Colorato: nella zona. Grigio: fuori. Vuoto: nessun dato.", now: "Ora",
     range: "Periodo", r1: "24 ore", r3: "3 giorni", r7: "7 giorni", key: "In sintesi", someone: "Qualcuno presente", everyone: "Tutti presenti", nobody: "Nessuno presente", farthest: "Più lontano", share: (p) => `${p} del tempo`, from: (d) => `Dati dal ${d}`, histErr: "Impossibile caricare lo storico.", histNone: "Ancora nessuno storico registrato.",
     chart: "Distanza nel tempo", chartSub: "La scala è compressa per rendere visibili vicino e lontano.", compare: "Tutti a confronto", person: "Nome", time: "Tempo nella zona", arrivals: "Arrivi", longest: "Assenza più lunga", events: "Arrivi e partenze", noEvents: "In questo periodo nessuno è arrivato o partito.", came: "Arrivo", left: "Partenza", today: "Oggi", yesterday: "Ieri", and: "e",
     n: { soon: "Quasi arrivato", came: "Arrivo recente", left: "Partenza recente", noPos: ["Nessuna posizione", (n) => `${n}. Controlla l’autorizzazione alla posizione nell’app.`], quiet: "La posizione non viene più aggiornata" },
-    form: { title: "Titolo", view: "Vista iniziale", device: "Mostra solo questo dispositivo Proximity", zone: "Zona (solo se non viene riconosciuta)", exclude: "Escludi persone o dispositivi" },
+    form: { title: "Titolo", view: "Vista iniziale", device: "Mostra solo questo dispositivo Proximity", zone: "Zona (solo se non viene riconosciuta)", collapsed: "Chiuse all’inizio", exclude: "Escludi persone o dispositivi" },
   },
   es: {
     title: "¿Quién está cerca?", overview: "Resumen", analysis: "Análisis", view: "Vista", zones: "Zona", loading: "Cargando distancias …", failed: "No se pudo cargar la lista de sensores. Nuevo intento en un minuto.",
@@ -87,11 +95,12 @@ const TEXT = {
     here: "En la zona", towards: "Se acerca", away: "Se aleja", still: "No se mueve", noDir: "Fuera", noPos: "Sin posición", allHere: "Están todos", of: (a, b) => `${a} de ${b}`, nearest: (n) => `Más cerca: ${n}`,
     eta: (d) => `Llega en unos ${d}`, since: (x) => `desde ${x}`, quiet: (d) => `Sin nueva posición desde hace ${d}`, radar: "Mapa con distancia y dirección", radarHint: "En línea recta hasta el borde de la zona. El norte está arriba, cada anillo equivale a diez veces la distancia.", unplaced: (n) => `Sin dirección en el mapa: ${n}`, dirs: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
     back: (d) => `Vuelta: unos ${d}`, backRough: (d) => `Vuelta: a grandes rasgos ${d}`, backHint: "Vuelta: estimada con los regresos de los últimos 7 días. «A grandes rasgos» significa: calculada solo con la distancia.",
+    radarName: "Radar",
     people: "Personas y dispositivos", notes: "Llama la atención", allFine: "Ahora mismo no destaca nada", more: (n) => `Mostrar ${n} más`, fewer: "Mostrar menos", day: "Últimas 24 horas", dayHint: "Color: en la zona. Gris: fuera. Vacío: sin datos.", now: "Ahora",
     range: "Periodo", r1: "24 horas", r3: "3 días", r7: "7 días", key: "De un vistazo", someone: "Hay alguien", everyone: "Están todos", nobody: "No hay nadie", farthest: "Más lejos", share: (p) => `${p} del tiempo`, from: (d) => `Datos desde ${d}`, histErr: "No se pudo cargar el historial.", histNone: "Aún no hay historial.",
     chart: "Distancia a lo largo del tiempo", chartSub: "La escala está comprimida para que se vea lo cercano y lo lejano.", compare: "Comparación", person: "Nombre", time: "Tiempo en la zona", arrivals: "Llegadas", longest: "Ausencia más larga", events: "Idas y venidas", noEvents: "Nadie ha llegado ni salido en este periodo.", came: "Llegada", left: "Salida", today: "Hoy", yesterday: "Ayer", and: "y",
     n: { soon: "Casi ha llegado", came: "Llegada reciente", left: "Salida reciente", noPos: ["Sin posición", (n) => `${n}. Revisa el permiso de ubicación en la app.`], quiet: "La posición ya no se actualiza" },
-    form: { title: "Título", view: "Vista inicial", device: "Mostrar solo este dispositivo Proximity", zone: "Zona (solo si no se reconoce)", exclude: "Excluir personas o dispositivos" },
+    form: { title: "Título", view: "Vista inicial", device: "Mostrar solo este dispositivo Proximity", zone: "Zona (solo si no se reconoce)", collapsed: "Contraídas al inicio", exclude: "Excluir personas o dispositivos" },
   },
   pl: {
     title: "Kto jest w pobliżu?", overview: "Przegląd", analysis: "Analiza", view: "Widok", zones: "Strefa", loading: "Wczytywanie odległości …", failed: "Nie udało się wczytać listy czujników. Kolejna próba za minutę.",
@@ -99,11 +108,12 @@ const TEXT = {
     here: "W strefie", towards: "Zbliża się", away: "Oddala się", still: "Bez ruchu", noDir: "Poza strefą", noPos: "Brak pozycji", allHere: "Wszyscy są", of: (a, b) => `${a} z ${b}`, nearest: (n) => `Najbliżej: ${n}`,
     eta: (d) => `Przybycie za około ${d}`, since: (x) => `od ${x}`, quiet: (d) => `Brak nowej pozycji od ${d}`, radar: "Mapa z odległością i kierunkiem", radarHint: "W linii prostej do granicy strefy. Północ jest u góry, każdy pierścień to dziesięć razy większa odległość.", unplaced: (n) => `Bez kierunku na mapie: ${n}`, dirs: ["Pn", "Pn-Wsch", "Wsch", "Pd-Wsch", "Pd", "Pd-Zach", "Zach", "Pn-Zach"],
     back: (d) => `Powrót: około ${d}`, backRough: (d) => `Powrót: z grubsza ${d}`, backHint: "Powrót: szacowany na podstawie powrotów z ostatnich 7 dni. „Z grubsza” oznacza: obliczony tylko z odległości.",
+    radarName: "Radar",
     people: "Osoby i urządzenia", notes: "Warto zauważyć", allFine: "Teraz nic się nie wyróżnia", more: (n) => `Pokaż więcej: ${n}`, fewer: "Pokaż mniej", day: "Ostatnie 24 godziny", dayHint: "Kolor: w strefie. Szary: poza strefą. Puste: brak danych.", now: "Teraz",
     range: "Okres", r1: "24 godziny", r3: "3 dni", r7: "7 dni", key: "W skrócie", someone: "Ktoś obecny", everyone: "Wszyscy obecni", nobody: "Nikogo nie ma", farthest: "Najdalej", share: (p) => `${p} czasu`, from: (d) => `Dane od ${d}`, histErr: "Nie udało się wczytać historii.", histNone: "Nie zapisano jeszcze historii.",
     chart: "Odległość w czasie", chartSub: "Skala jest ściśnięta, aby było widać to, co blisko, i to, co daleko.", compare: "Porównanie wszystkich", person: "Nazwa", time: "Czas w strefie", arrivals: "Przybycia", longest: "Najdłuższa nieobecność", events: "Przybycia i wyjścia", noEvents: "W tym okresie nikt nie przybył ani nie wyszedł.", came: "Przybycie", left: "Wyjście", today: "Dziś", yesterday: "Wczoraj", and: "i",
     n: { soon: "Już prawie", came: "Niedawne przybycie", left: "Niedawne wyjście", noPos: ["Brak pozycji", (n) => `${n}. Sprawdź uprawnienia do lokalizacji w aplikacji.`], quiet: "Pozycja nie jest już aktualizowana" },
-    form: { title: "Tytuł", view: "Widok początkowy", device: "Pokaż tylko to urządzenie Proximity", zone: "Strefa (tylko jeśli nie zostanie rozpoznana)", exclude: "Wyklucz osoby lub urządzenia" },
+    form: { title: "Tytuł", view: "Widok początkowy", device: "Pokaż tylko to urządzenie Proximity", zone: "Strefa (tylko jeśli nie zostanie rozpoznana)", collapsed: "Zwinięte na początku", exclude: "Wyklucz osoby lub urządzenia" },
   },
 };
 const textFor = (lang) => TEXT[String(lang || "en").toLowerCase().split(/[-_]/)[0]] || TEXT.en;
@@ -284,13 +294,15 @@ dl { margin:8px 0 0; } dl div { display:flex; justify-content:space-between; gap
 .info { flex:1; min-width:0; } .info b { display:block; font-weight:600; overflow-wrap:anywhere; } .info small { display:block; font-size:13px; color:var(--muted); overflow-wrap:anywhere; } .off .face,.off .info { opacity:.5; } .list .i { color:var(--muted); }
 .gridl { stroke:var(--line); stroke-width:1; } svg.p .ln { stroke:var(--c); stroke-width:2.5; }
 .tabs { margin-top:16px; }
+.fold button { display:flex; align-items:center; gap:6px; width:100%; min-height:44px; margin-left:-4px; padding:0; border:0; background:none; font-weight:600; text-align:left; } .fold .i { color:var(--muted); } .fold [aria-expanded=true] .i { transform:rotate(90deg); } .fold button:hover span { text-decoration:underline; text-underline-offset:3px; }
+.fold small { margin-left:auto; font-size:14px; font-weight:400; color:var(--muted); } section { margin-top:14px; } section:has(> .fold [aria-expanded=false]) { margin-top:8px; } .fold small,.sechead .fold span { white-space:nowrap; } .sechead { align-items:center; margin-bottom:6px; } .map .fold { font-size:14px; } .map .radar { margin-top:4px; }
 .hero { --c:var(--accent); display:flex; flex-wrap:wrap; align-items:center; gap:20px 32px; margin-top:16px; padding:24px; border-radius:20px; background:linear-gradient(155deg,color-mix(in srgb,var(--c) 24%,var(--surface)),color-mix(in srgb,var(--c) 7%,var(--surface)) 75%); }
 .hero.c0 { --c:var(--p0); } .hero.c1 { --c:var(--p1); } .hero.c2 { --c:var(--p2); } .hero.c3 { --c:var(--p3); } .hero.c4 { --c:var(--p4); } .hero.c5 { --c:var(--p5); } .hero.c6 { --c:var(--p6); } .hero.c7 { --c:var(--p7); } .hero.c8 { --c:var(--p8); } .hero.ok { --c:var(--good); }
 .say { flex:1 1 230px; min-width:0; } .cond { display:flex; align-items:center; gap:10px; font-size:16px; font-weight:600; overflow-wrap:anywhere; } .cond .i { width:26px; height:26px; color:var(--c); }
 .lead { display:block; margin-top:8px; font-size:56px; font-weight:600; line-height:1.05; letter-spacing:-.03em; font-variant-numeric:tabular-nums; } .lead small { margin-left:8px; font-size:26px; font-weight:400; letter-spacing:0; } .lead.word { font-size:38px; overflow-wrap:anywhere; }
 .how { margin-top:8px; font-size:15px; } .how b { font-weight:600; } .how span { display:block; color:var(--muted); }
 .count { display:flex; flex-wrap:wrap; gap:12px 24px; margin-top:22px; } .count span { font-size:13px; color:var(--muted); } .count b { display:block; font-size:18px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
-.map { flex:0 1 360px; min-width:min(100%,250px); margin:0 auto; } .radar { position:relative; width:100%; aspect-ratio:1; } .radar svg.r { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.map { flex:0 1 360px; min-width:min(100%,250px); margin:0 auto; } .map.shut { flex:0 0 auto; min-width:0; margin:0; align-self:flex-end; } .radar { position:relative; width:100%; aspect-ratio:1; } .radar svg.r { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
 .radar .ring { fill:color-mix(in srgb,var(--ink) 3%,transparent); stroke:color-mix(in srgb,var(--ink) 20%,transparent); stroke-width:.6; } .radar .core { fill:color-mix(in srgb,var(--good) 20%,var(--surface)); stroke:var(--good); stroke-width:1; } .radar .axis { stroke:color-mix(in srgb,var(--ink) 9%,transparent); stroke-width:.6; }
 .radar .way { fill:none; stroke:var(--c); stroke-width:1.5; stroke-linecap:round; stroke-dasharray:.1 4.9; animation:flow 1.2s linear infinite; } .radar .way.still { stroke-width:1; opacity:.45; animation:none; } .radar .way.away { animation-direction:reverse; } @keyframes flow { to { stroke-dashoffset:-5; } }
 .radar em,.radar .north { position:absolute; transform:translate(-50%,-50%); font-style:normal; font-size:12px; line-height:1; color:var(--muted); white-space:nowrap; pointer-events:none; } .radar em { padding:2px 5px; border-radius:8px; background:color-mix(in srgb,var(--surface) 82%,transparent); } .radar .north { font-weight:700; color:var(--ink); }
@@ -302,7 +314,7 @@ dl { margin:8px 0 0; } dl div { display:flex; justify-content:space-between; gap
 .band { position:relative; height:18px; } .band i { position:absolute; top:0; bottom:0; min-width:2px; border-radius:5px; } .band .in { background:var(--c); } .band .out { top:7px; bottom:7px; border-radius:2px; background:color-mix(in srgb,var(--ink) 24%,transparent); }
 .bands .xs { grid-column:2; margin:0; } .xs span:first-child { transform:none; } .xs span:last-child { transform:translateX(-100%); } .charts .xs span:first-child,.charts .xs:not(.end) span:last-child { transform:translateX(-50%); }
 .when { color:var(--muted); font-variant-numeric:tabular-nums; }
-@container (max-width:560px) { .hero { padding:20px; } .map { flex-basis:100%; max-width:340px; } .lead { font-size:46px; } .lead.word { font-size:32px; } }
+@container (max-width:560px) { .hero { padding:20px; } .map { flex-basis:100%; max-width:340px; } .map.shut { flex-basis:100%; margin-top:-8px; } .lead { font-size:46px; } .lead.word { font-size:32px; } }
 @container (max-width:480px) { .wrap { padding:16px; } .facts { grid-template-columns:1fr 1fr; } .hero { padding:16px; } .seg button { padding:0 11px; } table { font-size:13px; } th { font-size:12px; } td,th { padding-left:8px; } .hours span:nth-child(even) { display:none; } .bands { padding:14px 12px 10px; } .bands > b { max-width:78px; } .area,.charts .xs { margin-left:52px; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 `;
@@ -316,6 +328,7 @@ class ProximityRadarCard extends Base {
     const f = textFor(document.querySelector("home-assistant")?.hass?.language || document.documentElement.lang || navigator.language), t = f.form;
     return {
       schema: [{ name: "title", selector: { text: {} } }, { name: "view", selector: { select: { mode: "dropdown", options: ["overview", "analysis"].map((value) => ({ value, label: f[value] })) } } },
+        { name: "collapsed", selector: { select: { multiple: true, mode: "dropdown", options: Object.entries(FOLDS).map(([value, k]) => ({ value, label: f[k] })) } } },
         { name: "device", selector: { device: { filter: [{ integration: DOMAIN }] } } }, { name: "exclude", selector: { entity: { multiple: true, filter: [{ domain: "person" }, { domain: "device_tracker" }] } } }, { name: "zone", selector: { entity: { filter: [{ domain: "zone" }] } } }],
       computeLabel: (item) => t[item.name],
     };
@@ -338,7 +351,8 @@ class ProximityRadarCard extends Base {
     if (!config || typeof config !== "object") throw new Error("Invalid configuration");
     if (config.exclude != null && !Array.isArray(config.exclude)) throw new Error("exclude must be a list");
     if (config.zone && !String(config.zone).startsWith("zone.")) throw new Error("zone must be a zone entity");
-    this._config = config; this._view = config.view === "analysis" ? "analysis" : "overview"; this._model = null; this._schedule(); this._load();
+    if (config.collapsed != null && !Array.isArray(config.collapsed)) throw new Error("collapsed must be a list");
+    this._config = config; this._foldMap = null; this._view = config.view === "analysis" ? "analysis" : "overview"; this._model = null; this._schedule(); this._load();
   }
   set hass(hass) {
     const before = this._hass; this._hass = hass; this.toggleAttribute("dark", Boolean(hass?.themes?.darkMode));
@@ -457,6 +471,16 @@ class ProximityRadarCard extends Base {
     }
   }
 
+  /* ---------- collapsing ---------- */
+  /** What was opened or closed on this device; without a choice the configuration decides. */
+  get _folds() {
+    if (!this._foldMap) { this._foldMap = {}; try { const v = JSON.parse(localStorage.getItem(this._foldKey)); if (v && typeof v === "object") this._foldMap = v; } catch { /* no storage: only until the page is reloaded */ } }
+    return this._foldMap;
+  }
+  get _foldKey() { return [CARD_TYPE, this._config.device, this._config.title].filter(Boolean).join(":"); }
+  _shut(key) { return this._folds[key] ?? (this._config.collapsed || []).includes(key); }
+  _fold(key, note = "") { const shut = this._shut(key); return `<h3 class="fold"><button data-fold="${key}" data-key="f-${key}" aria-expanded="${!shut}">${icon("chevron")}<span>${this.t[FOLDS[key]]}</span>${shut && note !== "" ? `<small>${note}</small>` : ""}</button></h3>`; }
+
   /* ---------- overview ---------- */
   _status(p) { const t = this.t; return { in: t.here, towards: t.towards, away: t.away, still: t.still, out: t.noDir, none: t.noPos, quiet: t.quiet(this._dur(p.quiet)) }[p.state]; }
   _ic(p) { return { in: "home", towards: "towards", away: "away", still: "still", out: "pin", none: "off", quiet: "clock" }[p.state]; }
@@ -466,7 +490,7 @@ class ProximityRadarCard extends Base {
     let say;
     if (p) { const [v, u] = this._far(p.m); say = `<div class="cond">${this._face(p)}${esc(t.nearest(p.name))}</div><b class="lead">${v}<small>${u}</small></b><p class="how"><b>${this._status(p)}</b>${p.eta ? `<span>${t.eta(this._dur(p.eta * MIN))}</span>` : `${p.back ? `<span>${esc(p.back)}</span>` : ""}${p.where ? `<span>${esc(p.where)}</span>` : ""}`}</p>`; }
     else say = `<div class="cond">${icon(all ? "home" : "off")}${esc(this._hass.states[z.zone]?.attributes.friendly_name || z.name)}</div><b class="lead word">${all ? t.allHere : n("in") ? `${t.here}: ${t.of(n("in"), z.people.length)}` : t.noPos}</b>`;
-    return `<div class="hero ${p ? `c${p.color}` : all ? "ok" : ""}"><div class="say">${say}<div class="count">${count(t.here, t.of(n("in"), z.people.length))}${count(t.towards, n("towards"))}${count(t.away, n("away"))}</div></div>${this._radar(z)}</div><p class="hint">${t.radarHint}</p>`;
+    return `<div class="hero ${p ? `c${p.color}` : all ? "ok" : ""}"><div class="say">${say}<div class="count">${count(t.here, t.of(n("in"), z.people.length))}${count(t.towards, n("towards"))}${count(t.away, n("away"))}</div></div><div class="map ${this._shut("radar") ? "shut" : ""}">${this._fold("radar")}${this._shut("radar") ? "" : this._radar(z)}</div></div>${this._shut("radar") ? "" : `<p class="hint">${t.radarHint}</p>`}`;
   }
   _radar(z) {
     const t = this.t, on = z.people.filter((p) => p.m > 0 && p.deg != null), lost = z.people.filter((p) => p.m > 0 && p.deg == null), here = z.people.filter((p) => p.state === "in"), rings = ringsFor(on.length ? on.map((p) => p.m) : [1000], this._miles ? MILE : 1000);
@@ -477,7 +501,7 @@ class ProximityRadarCard extends Base {
     const inside = shown.map((p, i) => `<button class="at in" style="${pos(spot(i))}" data-info="${esc(p.dist)}" data-key="r-${esc(p.id)}" aria-label="${label(p)}" title="${label(p)}">${this._face(p)}</button>`).join("") + (many ? `<span class="at in" style="${pos(spot(k - 1))}"><span class="face c8">+${here.length - 3}</span></span>` : "");
     // The distances stand on the side of the rings where the fewest faces are.
     const side = [135, 225, 45, 315, 180, 90].map((d) => { const u = [Math.sin(d * rad), -Math.cos(d * rad)], at = rings.map((_, i) => u.map((c) => c * (OUT - i * step))); return { at, free: Math.min(99, ...at.flatMap((a) => pts.map((q) => Math.hypot(a[0] - q[0], a[1] - q[1])))) }; }).reduce((a, b) => (b.free > a.free + 4 && a.free < 22 ? b : a));
-    return `<div class="map"><div class="radar" role="group" aria-label="${t.radar}"><svg class="r" viewBox="0 0 200 200" aria-hidden="true"><path class="axis" d="M100 14V186M14 100H186"/>${rings.map((_, i) => `<circle class="ring" cx="100" cy="100" r="${(OUT - i * step).toFixed(1)}"/>`).join("")}<circle class="core" cx="100" cy="100" r="${k > 1 ? 23 : 19}"/>${ways}</svg><span class="north" style="left:50%;top:3%">${t.dirs[0]}</span>${rings.map((r, i) => `<em style="${pos(side.at[i])}">${this._dist(r)}</em>`).join("")}${here.length ? inside : `<span class="mid">${icon(z.zone === "zone.home" ? "home" : "pin")}</span>`}${faces}</div>${lost.length ? `<p class="hint">${esc(t.unplaced(this._names(lost.map((p) => p.name))))}</p>` : ""}</div>`;
+    return `<div class="radar" role="group" aria-label="${t.radar}"><svg class="r" viewBox="0 0 200 200" aria-hidden="true"><path class="axis" d="M100 14V186M14 100H186"/>${rings.map((_, i) => `<circle class="ring" cx="100" cy="100" r="${(OUT - i * step).toFixed(1)}"/>`).join("")}<circle class="core" cx="100" cy="100" r="${k > 1 ? 23 : 19}"/>${ways}</svg><span class="north" style="left:50%;top:3%">${t.dirs[0]}</span>${rings.map((r, i) => `<em style="${pos(side.at[i])}">${this._dist(r)}</em>`).join("")}${here.length ? inside : `<span class="mid">${icon(z.zone === "zone.home" ? "home" : "pin")}</span>`}${faces}</div>${lost.length ? `<p class="hint">${esc(t.unplaced(this._names(lost.map((p) => p.name))))}</p>` : ""}`;
   }
   _notesHtml(z, now) {
     const t = this.t, list = [], add = (level, ic, title, text) => list.push({ level, ic, title, text });
@@ -486,16 +510,16 @@ class ProximityRadarCard extends Base {
     const lost = z.people.filter((p) => p.state === "none"); if (lost.length) add("warn", "off", t.n.noPos[0], t.n.noPos[1](this._names(lost.map((p) => p.name))));
     for (const p of z.people) if (p.quiet) add("info", "clock", t.n.quiet, `${p.name}: ${t.quiet(this._dur(p.quiet))}`);
     const shown = this._allNotes ? list : list.slice(0, 3), rest = list.length - 3;
-    return `<section><h3>${t.notes}</h3>${list.length ? `<ul class="notes">${shown.map((n) => `<li><div class="note">${icon(n.ic, `s-${n.level}`)}<div><b>${n.title}</b><span>${esc(n.text)}</span></div></div></li>`).join("")}</ul>${rest > 0 ? `<button class="link" data-act="notes" data-key="notes">${this._allNotes ? t.fewer : t.more(rest)}</button>` : ""}` : `<div class="notes"><div class="note">${icon("check", "s-ok")}<div>${t.allFine}</div></div></div>`}</section>`;
+    return `<section>${this._fold("notes", list.length || "")}${this._shut("notes") ? "" : `${list.length ? `<ul class="notes">${shown.map((n) => `<li><div class="note">${icon(n.ic, `s-${n.level}`)}<div><b>${n.title}</b><span>${esc(n.text)}</span></div></div></li>`).join("")}</ul>${rest > 0 ? `<button class="link" data-act="notes" data-key="notes">${this._allNotes ? t.fewer : t.more(rest)}</button>` : ""}` : `<div class="notes"><div class="note">${icon("check", "s-ok")}<div>${t.allFine}</div></div></div>`}`}</section>`;
   }
   _peopleHtml(z) {
     const t = this.t;
-    return `<section><h3>${t.people}</h3><ul class="list wide">${z.people.map((p) => {
+    return `<section>${this._fold("people", t.of(z.people.filter((p) => p.state === "in").length, z.people.length))}${this._shut("people") ? "" : `<ul class="list wide">${z.people.map((p) => {
       const more = p.eta ? t.eta(this._dur(p.eta * MIN)) : p.since ? t.since(this._dayKey(p.since) === this._dayKey(Date.now()) ? this._time(p.since) : this._stamp(p.since)) : [p.where, p.back].filter(Boolean).join(" · ");
       return `<li class="item"><button class="row" data-info="${esc(p.dist)}" data-key="p-${esc(p.id)}">${this._face(p)}<span class="info"><b>${esc(p.name)}</b><small class="${p.state === "towards" || p.state === "in" ? "go" : ""}">${icon(this._ic(p))}${this._status(p)}</small>${more ? `<small>${esc(more)}</small>` : ""}</span>${p.m > 0 ? `<span class="dist">${this._dist(p.m)}<small>${this._compass(p)}</small></span>` : ""}${icon("chevron")}</button></li>`;
-    }).join("")}</ul>${z.people.some((p) => p.back) ? `<p class="hint">${t.backHint}</p>` : ""}</section>`;
+    }).join("")}</ul>${z.people.some((p) => p.back) ? `<p class="hint">${t.backHint}</p>` : ""}`}</section>`;
   }
-  _dayHtml(z, now) { const t = this.t, b = this._bands(z, now - DAY, now, 1); return b ? `<section><h3>${t.day}</h3>${b}<p class="hint">${t.dayHint}</p></section>` : ""; }
+  _dayHtml(z, now) { const t = this.t, b = this._bands(z, now - DAY, now, 1); return b ? `<section>${this._fold("day")}${this._shut("day") ? "" : `${b}<p class="hint">${t.dayHint}</p>`}</section>` : ""; }
   _bands(z, from, to, days) {
     const rows = [...z.people].sort((a, b) => a.name.localeCompare(b.name)).map((p) => [p, stays(p.series, from, to).filter((x) => x.s !== "none")]); if (!this._raw[z.people[0].dist] || !rows.some(([, l]) => l.length)) return "";
     const x = (v) => (((v - from) / (to - from)) * 100).toFixed(2);
@@ -507,17 +531,17 @@ class ProximityRadarCard extends Base {
   /* ---------- analysis ---------- */
   _analysis(m) {
     const t = this.t, z = m.z, to = m.now, from = to - this._range * DAY, rows = [...z.people].sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ p, l: stays(p.series, from, to) })).filter((r) => r.l.some((x) => x.s !== "none"));
-    const head = (sub) => `<div class="sechead"><div><h3>${t.key}</h3><p class="sub">${sub}</p></div><div class="seg" role="group" aria-label="${t.range}">${[1, 3, 7].map((k) => `<button data-range="${k}" data-key="g-${k}" aria-pressed="${this._range === k}">${t[`r${k}`]}</button>`).join("")}</div></div>`;
+    const head = (sub) => `<div class="sechead"><div>${this._fold("key")}<p class="sub">${sub}</p></div><div class="seg" role="group" aria-label="${t.range}">${[1, 3, 7].map((k) => `<button data-range="${k}" data-key="g-${k}" aria-pressed="${this._range === k}">${t[`r${k}`]}</button>`).join("")}</div></div>`;
     if (!this._rawFor || this._error || !rows.length) return [["key", `<section>${head(!this._rawFor ? t.loading : this._error ? t.histErr : t.histNone)}</section>`]];
     const begin = Math.min(...rows.map((r) => r.l.find((x) => x.s !== "none").a)), g = together(rows.map((r) => r.l), from, to), fact = (a, b, c = "") => `<div class="fact"><span>${a}</span><b>${b}</b><small>${c}</small></div>`, part = (v) => (v ? this._dur(v) : "–"), pc = (v) => (g.known ? t.share(this._pct(v / g.known)) : "");
     const far = rows.flatMap((r) => r.l.map((x) => ({ p: r.p, m: x.max, at: x.at }))).reduce((a, b) => (b.m > a.m ? b : a));
-    const facts = `<section>${head(begin - from > HOUR ? t.from(this._when(begin)) : t[`r${this._range}`])}<div class="facts">${fact(t.someone, part(g.someone), pc(g.someone))}${rows.length > 1 ? fact(t.everyone, part(g.everyone), pc(g.everyone)) : ""}${fact(t.nobody, part(g.nobody), pc(g.nobody))}${fact(t.farthest, far.m ? this._dist(far.m) : "–", far.m ? `${esc(far.p.name)}, ${this._when(far.at)}` : "")}</div>${this._bands(z, from, to, this._range)}<p class="hint">${t.dayHint}</p></section>`;
-    const table = `<section><h3>${t.compare}</h3><div class="scroll"><table><thead><tr>${[t.person, t.time, t.arrivals, t.longest, t.farthest].map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(({ p, l }) => {
+    const facts = `<section>${head(begin - from > HOUR ? t.from(this._when(begin)) : t[`r${this._range}`])}${this._shut("key") ? "" : `<div class="facts">${fact(t.someone, part(g.someone), pc(g.someone))}${rows.length > 1 ? fact(t.everyone, part(g.everyone), pc(g.everyone)) : ""}${fact(t.nobody, part(g.nobody), pc(g.nobody))}${fact(t.farthest, far.m ? this._dist(far.m) : "–", far.m ? `${esc(far.p.name)}, ${this._when(far.at)}` : "")}</div>${this._bands(z, from, to, this._range)}<p class="hint">${t.dayHint}</p>`}</section>`;
+    const table = `<section>${this._fold("compare")}${this._shut("compare") ? "" : `<div class="scroll"><table><thead><tr>${[t.person, t.time, t.arrivals, t.longest, t.farthest].map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(({ p, l }) => {
       const inside = sumOf(l.filter((x) => x.s === "in").map((x) => x.b - x.a)), known = sumOf(l.filter((x) => x.s !== "none").map((x) => x.b - x.a)), out = l.filter((x) => x.s === "out"), top = Math.max(0, ...l.map((x) => x.max));
       return `<tr><td>${this._who(p)}</td><td>${part(inside)}<br><small>${this._pct(inside / known)}</small></td><td>${movesOf(l).filter((e) => e.kind === "came").length}</td><td>${part(Math.max(0, ...out.map((x) => x.b - x.a)))}</td><td>${top ? this._dist(top) : "–"}</td></tr>`;
-    }).join("")}</tbody></table></div></section>`;
+    }).join("")}</tbody></table></div>`}</section>`;
     const moves = rows.flatMap((r) => movesOf(r.l).map((e) => ({ ...e, p: r.p }))).sort((a, b) => b.t - a.t), shown = this._allMoves ? moves.slice(0, 60) : moves.slice(0, 6);
-    const events = `<section><h3>${t.events}</h3>${moves.length ? `<ul class="list wide">${shown.map((e) => `<li>${this._face(e.p)}<div class="info"><b>${esc(e.p.name)}</b><small>${t[e.kind]}</small></div><span class="when">${this._when(e.t)}</span></li>`).join("")}</ul>${moves.length > 6 ? `<button class="link" data-act="moves" data-key="moves">${this._allMoves ? t.fewer : t.more(Math.min(60, moves.length) - 6)}</button>` : ""}` : `<p class="hint">${t.noEvents}</p>`}</section>`;
+    const events = `<section>${this._fold("events", moves.length || "")}${this._shut("events") ? "" : `${moves.length ? `<ul class="list wide">${shown.map((e) => `<li>${this._face(e.p)}<div class="info"><b>${esc(e.p.name)}</b><small>${t[e.kind]}</small></div><span class="when">${this._when(e.t)}</span></li>`).join("")}</ul>${moves.length > 6 ? `<button class="link" data-act="moves" data-key="moves">${this._allMoves ? t.fewer : t.more(Math.min(60, moves.length) - 6)}</button>` : ""}` : `<p class="hint">${t.noEvents}</p>`}`}</section>`;
     return [["key", facts], ["chart", this._chart(rows, from, to)], ["compare", table], ["events", events]];
   }
   _chart(rows, from, to) {
@@ -528,7 +552,7 @@ class ProximityRadarCard extends Base {
     const at = (l, v) => { let m = null; for (const [a, b] of l) { if (a > v) break; m = b; } return m; };
     this._hoverAt = (q) => { const v = from + q * (to - from); return [`<b>${this._when(v)}</b>`, ...rows.map(({ p }) => { const m = at(p.series, v); return `${esc(p.name)} <b>${m == null ? "–" : m === 0 ? t.here : this._dist(m)}</b>`; })].join(" · "); };
     const xs = this._range === 1 ? [...[0, 0.25, 0.5, 0.75].map((q) => [q * 100, this._time(from + q * (to - from))]), [100, t.now]] : this._midnights(from, to).map(([v, l]) => [X(v) / 10, l]);
-    return `<section><h3>${t.chart}</h3><p class="sub">${t.chartSub}</p><div class="legend">${rows.map((r) => `<span class="c${r.p.color}"><i class="dot"></i>${esc(r.p.name)}</span>`).join("")}</div><div class="charts"><p class="read">&nbsp;</p><div class="plot"><div class="area" style="height:200px"><svg class="p" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${ticks.map((y) => `<path class="gridl" d="M0 ${Y(y)}H1000"/>`).join("")}${rows.map((r) => `<path class="ln c${r.p.color}" d="${path(r.p.series)}"/>`).join("")}</svg>${ticks.map((y) => `<span class="y" style="top:${Y(y)}%">${y ? this._dist(y) : "0"}</span>`).join("")}<div class="cross" hidden></div></div></div><div class="xs ${this._range === 1 ? "end hours" : ""}">${xs.map(([x, l]) => `<span style="left:${Number(x).toFixed(2)}%">${l}</span>`).join("")}</div></div></section>`;
+    return `<section>${this._fold("chart")}${this._shut("chart") ? "" : `<p class="sub">${t.chartSub}</p><div class="legend">${rows.map((r) => `<span class="c${r.p.color}"><i class="dot"></i>${esc(r.p.name)}</span>`).join("")}</div><div class="charts"><p class="read">&nbsp;</p><div class="plot"><div class="area" style="height:200px"><svg class="p" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${ticks.map((y) => `<path class="gridl" d="M0 ${Y(y)}H1000"/>`).join("")}${rows.map((r) => `<path class="ln c${r.p.color}" d="${path(r.p.series)}"/>`).join("")}</svg>${ticks.map((y) => `<span class="y" style="top:${Y(y)}%">${y ? this._dist(y) : "0"}</span>`).join("")}<div class="cross" hidden></div></div></div><div class="xs ${this._range === 1 ? "end hours" : ""}">${xs.map(([x, l]) => `<span style="left:${Number(x).toFixed(2)}%">${l}</span>`).join("")}</div></div>`}</section>`;
   }
   _hover(e) {
     const box = e?.composedPath().find((x) => x.classList?.contains("charts")), plot = box?.querySelector(".area");
@@ -540,7 +564,8 @@ class ProximityRadarCard extends Base {
   /* ---------- actions ---------- */
   _click(e) {
     const el = e.target.closest?.("button"); if (!el) return; const d = el.dataset;
-    if (d.view) { this._view = d.view; this._draw(); }
+    if (d.fold) { this._folds[d.fold] = !this._shut(d.fold); try { localStorage.setItem(this._foldKey, JSON.stringify(this._folds)); } catch { /* see _folds */ } this._draw(); }
+    else if (d.view) { this._view = d.view; this._draw(); }
     else if (d.pick) { this._pick = d.pick; this._model = null; this._draw(); this._load(); }
     else if (d.range) { this._range = Number(d.range); this._draw(); }
     else if (d.act === "notes") { this._allNotes = !this._allNotes; this._draw(); }

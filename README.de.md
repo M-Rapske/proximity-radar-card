@@ -62,6 +62,7 @@ Falls HACS die Ressource nicht selbst einträgt, füge sie unter **Einstellungen
 - **Das fällt auf:** gleich da, gerade angekommen, gerade aufgebrochen, keine Position, Position veraltet
 - **Letzte 24 Stunden:** wer wann vor Ort war
 - **Analyse:** 24 Stunden, 3 Tage oder 7 Tage mit Anwesenheit, Entfernungsverlauf, Vergleich und Liste aller Ankünfte und Aufbrüche
+- **Einklappbar:** Radar und alle Abschnitte lassen sich mit einem Tipp auf die Überschrift ein- und ausklappen. Die Karte merkt sich das auf jedem Gerät einzeln.
 - **Mehrere Zonen:** Für jedes Proximity-Gerät gibt es eine eigene Taste.
 - Hell und dunkel, grafischer Editor, Kilometer oder Meilen
 - Deutsch, Englisch, Niederländisch, Französisch, Italienisch, Spanisch und Polnisch, je nach Sprache im Home-Assistant-Profil. Andere Sprachen sehen Englisch.
@@ -76,6 +77,7 @@ type: custom:proximity-radar-card
 |---|---|---|
 | `title` | `Wer ist in der Nähe?` | Überschrift |
 | `view` | `overview` | Startansicht: `overview` oder `analysis` |
+| `collapsed` | – | Liste der Abschnitte, die zu Beginn eingeklappt sind: `radar`, `notes`, `people`, `day`, `key`, `chart`, `compare`, `events`. Was du danach selbst auf- oder zuklappst, hat Vorrang. |
 | `device` | alle | Geräte-ID, um nur eine Proximity-Zone zu zeigen. Am einfachsten im Editor auswählen. |
 | `exclude` | – | Liste von Personen oder Gerätetrackern, die nicht erscheinen |
 | `zone` | automatisch | Zone für die Himmelsrichtung, zum Beispiel `zone.home`. Nur nötig, wenn die Karte sie nicht selbst erkennt. Bei mehreren Zonen zusammen mit `device` verwenden. |

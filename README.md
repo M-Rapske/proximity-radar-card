@@ -62,6 +62,7 @@ Copy `proximity-radar-card.js` to `/config/www/` and add `/local/proximity-radar
 - **Worth a look:** almost there, just arrived, just left, no position, outdated position
 - **Last 24 hours:** who was in the zone and when
 - **Analysis:** 24 hours, 3 days or 7 days with presence, distance over time, comparison and a list of all arrivals and departures
+- **Collapsible:** tap a heading to collapse or expand the radar and every section. The card remembers this on each device.
 - **Several zones:** every Proximity device gets its own button.
 - Light and dark, visual editor, kilometres or miles
 - English, German, Dutch, French, Italian, Spanish and Polish, following the language of your Home Assistant profile. Other languages see English.
@@ -76,6 +77,7 @@ type: custom:proximity-radar-card
 |---|---|---|
 | `title` | `Who is nearby?` | Heading |
 | `view` | `overview` | Start view: `overview` or `analysis` |
+| `collapsed` | – | List of sections that are collapsed at the start: `radar`, `notes`, `people`, `day`, `key`, `chart`, `compare`, `events`. What you open or close yourself afterwards takes priority. |
 | `device` | all | Device ID to show only one Proximity zone. Easiest to select in the editor. |
 | `exclude` | – | List of people or device trackers that are not shown |
 | `zone` | automatic | Zone for the compass direction, for example `zone.home`. Only needed if the card does not detect it. With several zones, use it together with `device`. |
